@@ -167,8 +167,9 @@ Functions that can fail follow a result-style convention:
 result, err
 ```
 
-- success -> `result`
-- error -> `nil, string`
+- success (no value, no error) -> `nil`
+- success (value, no error) -> `result`
+- error (no value, error) -> `nil, string`
 
 Ignoring the error return is the caller’s responsibility.
 
