@@ -10,6 +10,7 @@ crate-type = ["rlib", "cdylib"]
 ljr = { git = "https://github.com/carabalonepaulo/ljr", branch = "main", default-features = false }
 crossterm = "0.29.0"
 thiserror = "2.0.17"
+unicode-width = "0.2.2"
 
 [features]
 default = ["dynamic"]

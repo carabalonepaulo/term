@@ -1,3 +1,5 @@
+pub mod buffer;
+
 use std::{
     io::{Stdout, Write, stdout},
     time::Duration,
@@ -20,7 +22,7 @@ use crossterm::{
 };
 use ljr::{prelude::*, table::GuardMut, value::Kind};
 
-use crate::error::Error;
+use crate::{bindings::buffer::Buffer, error::Error};
 
 pub struct Term {
     auto_cleanup: bool,
@@ -290,6 +292,11 @@ impl Term {
 
     pub fn set_auto_cleanup(&mut self, enabled: bool) {
         self.auto_cleanup = enabled;
+    }
+
+    pub fn render_diff(&mut self, back: &Buffer, front: &mut Buffer) -> Result<(), Error> {
+        buffer::render_diff(back, front, &mut self.stdout)?;
+        Ok(())
     }
 }
 
