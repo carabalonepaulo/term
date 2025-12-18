@@ -292,35 +292,15 @@ pub fn render_diff(back: &Buffer, front: &mut Buffer, qc: &mut impl Write) -> Re
                 let bg_changed = cur_bg != Some(b.style.bg);
 
                 if attr_changed || fg_changed || bg_changed {
-                    let mut needs_reset = false;
-                    if let Some(old_attr) = cur_attr {
-                        if (old_attr & b.style.attr) != old_attr
-                            || (fg_changed && b.style.fg == Color::Reset)
-                            || (bg_changed && b.style.bg == Color::Reset)
-                        {
-                            needs_reset = true;
-                        }
-                    }
+                    qc.queue(SetAttribute(Attribute::Reset))?;
 
-                    if needs_reset {
-                        qc.queue(SetAttribute(Attribute::Reset))?;
-                        cur_fg = None;
-                        cur_bg = None;
-                        cur_attr = Some(Attributes::default());
-                    }
+                    qc.queue(SetForegroundColor(b.style.fg))?;
+                    qc.queue(SetBackgroundColor(b.style.bg))?;
+                    qc.queue(SetAttributes(b.style.attr))?;
 
-                    if cur_fg != Some(b.style.fg) {
-                        qc.queue(SetForegroundColor(b.style.fg))?;
-                        cur_fg = Some(b.style.fg);
-                    }
-                    if cur_bg != Some(b.style.bg) {
-                        qc.queue(SetBackgroundColor(b.style.bg))?;
-                        cur_bg = Some(b.style.bg);
-                    }
-                    if cur_attr != Some(b.style.attr) {
-                        qc.queue(SetAttributes(b.style.attr))?;
-                        cur_attr = Some(b.style.attr);
-                    }
+                    cur_fg = Some(b.style.fg);
+                    cur_bg = Some(b.style.bg);
+                    cur_attr = Some(b.style.attr);
                 }
 
                 qc.queue(Print(b.ch))?;
